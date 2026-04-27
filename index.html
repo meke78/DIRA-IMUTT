@@ -1,0 +1,452 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hafalan Audio - Magical Pro ✨</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Amiri+Quran&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-gradient-start: #ffe4e6;
+            --bg-gradient-end: #fbcfe8;
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --card-border: #ffffff;
+            --primary-color: #f43f5e;
+            --secondary-color: #fb7185;
+            --text-main: #881337;
+            --text-sub: #be123c;
+            --accent-bg: #fff1f2;
+            --progress-track: #fce7f3;
+            --shadow-color: rgba(244, 63, 94, 0.2);
+            --star-color: #f43f5e;
+        }
+
+        body.sleep-mode {
+            --bg-gradient-start: #1e1b4b;
+            --bg-gradient-end: #312e81;
+            --card-bg: rgba(30, 27, 75, 0.7);
+            --card-border: #4338ca;
+            --primary-color: #a78bfa;
+            --secondary-color: #c4b5fd;
+            --text-main: #ede9fe;
+            --text-sub: #ddd6fe;
+            --accent-bg: #2e1065;
+            --progress-track: #3730a3;
+            --shadow-color: rgba(139, 92, 246, 0.3);
+            --star-color: #fde047;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            overflow-x: hidden;
+            transition: all 0.8s ease;
+        }
+
+        /* Pattern & Blobs */
+        .bg-pattern {
+            position: absolute; inset: 0; opacity: 0.4;
+            background-image: radial-gradient(var(--secondary-color) 2px, transparent 2px);
+            background-size: 30px 30px; z-index: -2;
+            transition: opacity 0.5s ease;
+        }
+        body.sleep-mode .bg-pattern {
+            opacity: 0.1; background-image: radial-gradient(#fff 1.5px, transparent 1.5px);
+            background-size: 40px 40px; animation: twinkle 4s infinite alternate;
+        }
+        @keyframes twinkle { 0% { opacity: 0.05; } 100% { opacity: 0.2; } }
+
+        .magic-blob {
+            position: absolute; filter: blur(50px); z-index: -1;
+            border-radius: 50%; animation: float-blob 8s infinite ease-in-out alternate;
+        }
+        .blob-1 { width: 300px; height: 300px; background: var(--secondary-color); opacity: 0.3; top: -50px; left: -50px; }
+        .blob-2 { width: 250px; height: 250px; background: var(--primary-color); opacity: 0.2; bottom: -50px; right: -50px; animation-delay: -4s; }
+        @keyframes float-blob { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(20px, 30px) scale(1.1); } }
+
+        /* Card Setup */
+        .kawaii-card {
+            background: var(--card-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-radius: 40px; border: 3px solid var(--card-border);
+            box-shadow: 0 25px 50px var(--shadow-color); position: relative; z-index: 10;
+        }
+
+        /* Toggle Buttons */
+        .toggle-group {
+            display: flex; background: var(--accent-bg); border-radius: 20px;
+            padding: 0.35rem; position: relative; border: 1px solid var(--card-border);
+        }
+        .toggle-btn {
+            flex: 1; padding: 0.6rem; border-radius: 16px; font-weight: 800; font-size: 0.8rem;
+            color: var(--secondary-color); transition: all 0.3s; display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+        }
+        .toggle-btn.active {
+            background: var(--primary-color); color: white;
+            box-shadow: 0 4px 15px var(--shadow-color); transform: scale(1.02);
+        }
+
+        /* Typography Arabic */
+        .arabic-text {
+            font-family: 'Amiri Quran', serif; font-size: var(--arab-size, 1.7rem);
+            line-height: 2.3; direction: rtl; text-align: right; transition: font-size 0.3s ease;
+        }
+        .doa-box { display: none; opacity: 0; transform: translateY(10px); transition: all 0.4s ease; }
+        .doa-box.active { display: block; opacity: 1; transform: translateY(0); }
+
+        /* Controls */
+        .progress-track {
+            background: var(--progress-track); height: 10px; border-radius: 99px;
+            cursor: pointer; position: relative; overflow: hidden;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, var(--secondary-color), var(--primary-color));
+            height: 100%; border-radius: 99px; width: 0%; transition: width 0.1s linear;
+        }
+        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; height: 20px; width: 20px; border-radius: 50%;
+            background: white; border: 4px solid var(--primary-color); cursor: pointer;
+            margin-top: -6px; box-shadow: 0 2px 8px var(--shadow-color); transition: transform 0.2s;
+        }
+        input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 8px; background: var(--progress-track); border-radius: 99px; }
+
+        /* Play Button */
+        .btn-play {
+            background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+            color: white; box-shadow: 0 10px 20px var(--shadow-color); transition: all 0.2s;
+        }
+        .btn-play:active, .btn-play.playing-click { transform: translateY(4px); box-shadow: 0 2px 10px var(--shadow-color); }
+        .is-playing .btn-play { animation: heartbeat 1.5s infinite; }
+        @keyframes heartbeat { 0%, 30%, 100% { transform: scale(1); } 15%, 45% { transform: scale(1.05); } }
+
+        /* Sparkle Magic */
+        .sparkle {
+            position: absolute; pointer-events: none; width: 12px; height: 12px; border-radius: 50%;
+            background: var(--star-color); box-shadow: 0 0 10px var(--star-color), 0 0 20px var(--star-color);
+            animation: fall 1s ease-out forwards; z-index: 100;
+        }
+        @keyframes fall {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+            50% { transform: translate(-50%, -100%) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, 100px) scale(0); opacity: 0; }
+        }
+
+        .custom-scroll::-webkit-scrollbar { width: 5px; }
+        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: var(--secondary-color); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="bg-pattern"></div>
+    <div class="magic-blob blob-1"></div>
+    <div class="magic-blob blob-2"></div>
+
+    <!-- Audio Element yang memanggil file dari GitHub -->
+    <audio id="audioPlayer" preload="auto"></audio>
+
+    <div class="kawaii-card max-w-[450px] w-full p-6 sm:p-8">
+        
+        <!-- HEADER: Zoom & Theme -->
+        <div class="flex justify-between items-center mb-6">
+            <button id="btnZoom" class="w-10 h-10 rounded-full bg-[var(--accent-bg)] text-[var(--primary-color)] flex items-center justify-center hover:scale-110 transition-transform shadow-sm focus:outline-none" title="Ubah Ukuran Teks">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m-3-3h6"></path></svg>
+            </button>
+            <h1 class="text-xl font-black tracking-tight text-center">Doa Hafalan</h1>
+            <button id="btnTheme" class="w-10 h-10 rounded-full bg-[var(--accent-bg)] text-[var(--primary-color)] flex items-center justify-center hover:scale-110 transition-transform shadow-sm focus:outline-none" title="Mode Tidur">
+                <svg id="iconMoon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                <svg id="iconSun" class="hidden" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+            </button>
+        </div>
+
+        <!-- PEMILIH SUARA & TAKBIR -->
+        <div class="mb-5">
+            <!-- Pilihan Suara Audio -->
+            <div class="toggle-group mb-3">
+                <button class="toggle-btn voice-btn active" data-voice="p">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><circle cx="12" cy="10" r="6"></circle><line x1="12" y1="16" x2="12" y2="22"></line><line x1="9" y1="19" x2="15" y2="19"></line></svg>
+                    Suara Cewek
+                </button>
+                <button class="toggle-btn voice-btn" data-voice="l">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><circle cx="10" cy="14" r="6"></circle><line x1="14" y1="10" x2="21" y2="3"></line><line x1="16" y1="3" x2="21" y2="3"></line><line x1="21" y1="3" x2="21" y2="8"></line></svg>
+                    Suara Cowok
+                </button>
+            </div>
+            
+            <!-- Pilihan Takbir -->
+            <div class="toggle-group">
+                <button class="toggle-btn takbir-btn active" data-takbir="3">Takbir Ke-3</button>
+                <button class="toggle-btn takbir-btn" data-takbir="4">Takbir Ke-4</button>
+            </div>
+            
+            <!-- Indikator File yang Dipanggil -->
+            <div class="text-center mt-3">
+                <p class="text-[10px] font-extrabold tracking-widest text-[var(--primary-color)] opacity-70 flex items-center justify-center gap-1">
+                    <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+                    Source: <span id="currentFileName">takbir3p.mp3</span>
+                </p>
+            </div>
+        </div>
+
+        <!-- TEKS DOA ARAB (SEMUA PAKAI 'HA' KARENA UNTUK JENAZAH CEWEK) -->
+        <div class="bg-[var(--accent-bg)] border-2 border-[var(--card-border)] rounded-3xl p-5 mb-5 shadow-inner max-h-[250px] overflow-y-auto custom-scroll relative">
+            
+            <div id="doa-3" class="doa-box active">
+                <p class="arabic-text">اللَّهُمَّ اغْفِرْ لَهَا وَارْحَمْهَا وَعَافِهَا وَاعْفُ عَنْهَا وَأَكْرِمْ نُزُلَهَا وَوَسِّعْ مَدْخَلَهَا وَاغْسِلْهَا بِمَاءٍ وَثَلْجٍ وَبَرَدٍ وَنَقِّهَا مِنَ الْخَطَايَا كَمَا يُنَقَّى الثَّوْبُ الْأَبْيَضُ مِنَ الدَّنَسِ، وَأَبْدِلْهَا دَارًا خَيْرًا مِنْ دَارِهَا وَأَهْلاً خَيْرًا مِنْ أَهْلِهَا وَزَوْجًا خَيْرًا مِنْ زَوْجِهَا وَقِهَا فِتْنَةَ الْقَبْرِ وَعَذَابَ النَّارِ</p>
+            </div>
+            
+            <div id="doa-4" class="doa-box">
+                <p class="arabic-text">اللَّهُمَّ لَا تَحْرِمْنَا أَجْرَهَا وَلَا تَفْتِنَا بَعْدَهَا وَاغْفِرْ لَنَا وَلَهَا وَلِإِخْوَانِنَا الَّذِينَ سَبَقُونَا بِالْإِيْمَانِ وَلَا تَجْعَلْ فِي قُلُوْبِنَا غِلًّا لِلَّذِينَ آمَنُوا رَبَّنَا إِنَّكَ رَءُوْفٌ رَحِيمٌ.</p>
+            </div>
+        </div>
+
+        <!-- PROGRESS AUDIO -->
+        <div class="mb-5">
+            <div id="progressContainer" class="progress-track mb-2"><div id="progressBar" class="progress-fill"></div></div>
+            <div class="flex justify-between text-xs font-black text-[var(--text-sub)]">
+                <span id="currentTime">00:00</span><span id="durationTime">00:00</span>
+            </div>
+        </div>
+
+        <!-- SETTING SPEED & LOOP -->
+        <div class="grid grid-cols-2 gap-3 mb-6">
+            <div class="bg-[var(--accent-bg)] border-2 border-[var(--card-border)] rounded-2xl p-3">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-[10px] font-black uppercase opacity-80">Tempo</span>
+                    <span id="speedDisplay" class="text-[10px] font-black bg-[var(--primary-color)] text-white px-2 rounded-lg">1.0x</span>
+                </div>
+                <input type="range" id="speedSlider" min="0.5" max="2.0" step="0.1" value="1.0">
+            </div>
+            <div class="bg-[var(--accent-bg)] border-2 border-[var(--card-border)] rounded-2xl p-3 flex flex-col justify-center">
+                <span class="text-[10px] font-black uppercase opacity-80 mb-1 block">Ulangi</span>
+                <select id="loopSelect" class="w-full bg-transparent font-black text-[var(--primary-color)] outline-none text-sm cursor-pointer">
+                    <option value="1">1 Kali</option>
+                    <option value="3">3 Kali</option>
+                    <option value="7">7 Kali</option>
+                    <option value="100">100 Kali</option>
+                    <option value="infinite" selected>Sampai Hafal</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- KONTROL PEMUTAR -->
+        <div id="playerControls" class="flex items-center justify-between gap-3">
+            <button id="btnReset" class="w-14 h-14 bg-[var(--accent-bg)] border-2 border-[var(--card-border)] rounded-2xl flex items-center justify-center hover:bg-[var(--secondary-color)] hover:text-white transition-colors focus:outline-none" title="Ulang">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+            </button>
+            <button id="btnPlayPause" class="btn-play flex-1 h-16 rounded-2xl flex items-center justify-center font-black text-lg tracking-widest focus:outline-none">
+                <span id="playIcon" class="flex items-center gap-2"><svg width="24" height="24" fill="currentColor"><path d="M6 4l15 8-15 8z"/></svg> MULA</span>
+                <span id="pauseIcon" class="hidden flex items-center gap-2"><svg width="24" height="24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg> JEDA</span>
+            </button>
+            <div class="w-14 h-14 bg-[var(--accent-bg)] border-2 border-[var(--card-border)] rounded-2xl flex flex-col items-center justify-center relative">
+                <span id="currentCount" class="text-xl font-black text-[var(--primary-color)] leading-none">0</span>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const audio = document.getElementById('audioPlayer');
+            const voiceBtns = document.querySelectorAll('.voice-btn');
+            const takbirBtns = document.querySelectorAll('.takbir-btn');
+            const doaBoxes = document.querySelectorAll('.doa-box');
+            const currentFileName = document.getElementById('currentFileName');
+            
+            const btnPlayPause = document.getElementById('btnPlayPause');
+            const playerControls = document.getElementById('playerControls');
+            const playIcon = document.getElementById('playIcon');
+            const pauseIcon = document.getElementById('pauseIcon');
+            const btnReset = document.getElementById('btnReset');
+            
+            const progressContainer = document.getElementById('progressContainer');
+            const progressBar = document.getElementById('progressBar');
+            const currentTimeEl = document.getElementById('currentTime');
+            const durationTimeEl = document.getElementById('durationTime');
+            
+            const speedSlider = document.getElementById('speedSlider');
+            const speedDisplay = document.getElementById('speedDisplay');
+            const loopSelect = document.getElementById('loopSelect');
+            const currentCountDisplay = document.getElementById('currentCount');
+
+            const btnZoom = document.getElementById('btnZoom');
+            const btnTheme = document.getElementById('btnTheme');
+            const body = document.body;
+
+            let isPlaying = false;
+            let currentLoopCount = 0;
+            let targetLoopCount = 'infinite';
+            let fontLevel = 1; 
+
+            // State Aplikasi
+            let currentVoice = 'p'; // 'p' atau 'l'
+            let currentTakbir = '3'; // '3' atau '4'
+
+            // Nama File Lokal (Sangat Simpel Sesuai Permintaan)
+            const localFileNames = {
+                'p-3': 'takbir3p.mp3',
+                'p-4': 'takbir4p.mp3',
+                'l-3': 'takbir3l.mp3',
+                'l-4': 'takbir4l.mp3'
+            };
+
+            // Fungsi Update Tampilan dan File Audio
+            function updateApp() {
+                const stateKey = `${currentVoice}-${currentTakbir}`;
+                
+                // 1. Tampilkan Doa (Teks SELALU sama, hanya beda Takbir 3 atau 4)
+                doaBoxes.forEach(box => box.classList.remove('active'));
+                document.getElementById(`doa-${currentTakbir}`).classList.add('active');
+
+                // 2. Tentukan File Audio yang dipanggil
+                const fileName = localFileNames[stateKey];
+                const wasPlaying = isPlaying;
+                
+                // Panggil file
+                audio.src = `./${fileName}`;
+                currentFileName.innerText = fileName;
+                
+                resetCount();
+                audio.playbackRate = parseFloat(speedSlider.value);
+                
+                if (wasPlaying) playAudio();
+            }
+
+            // Inisialisasi
+            updateApp();
+
+            // --- EVENT: Ganti Suara Audio ---
+            voiceBtns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    voiceBtns.forEach(b => b.classList.remove('active'));
+                    e.currentTarget.classList.add('active');
+                    currentVoice = e.currentTarget.getAttribute('data-voice');
+                    updateApp();
+                });
+            });
+
+            // --- EVENT: Ganti Takbir ---
+            takbirBtns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    takbirBtns.forEach(b => b.classList.remove('active'));
+                    e.currentTarget.classList.add('active');
+                    currentTakbir = e.currentTarget.getAttribute('data-takbir');
+                    updateApp();
+                });
+            });
+
+            // --- FITUR SPESIAL: Magic Sparkles ---
+            document.addEventListener('click', (e) => {
+                if(e.target.closest('button') || e.target.closest('input') || e.target.closest('select')) return;
+                const sparkle = document.createElement('div');
+                sparkle.className = 'sparkle';
+                sparkle.style.left = e.pageX + 'px'; sparkle.style.top = e.pageY + 'px';
+                document.body.appendChild(sparkle);
+                setTimeout(() => sparkle.remove(), 1000);
+            });
+
+            // --- FITUR SPESIAL: Zoom Font ---
+            btnZoom.addEventListener('click', () => {
+                fontLevel = (fontLevel + 1) % 3;
+                let newSize = fontLevel === 0 ? '1.4rem' : fontLevel === 1 ? '1.7rem' : '2.1rem';
+                document.documentElement.style.setProperty('--arab-size', newSize);
+            });
+
+            // --- FITUR SPESIAL: Sleep Mode ---
+            btnTheme.addEventListener('click', () => {
+                body.classList.toggle('sleep-mode');
+                document.getElementById('iconMoon').classList.toggle('hidden');
+                document.getElementById('iconSun').classList.toggle('hidden');
+            });
+
+            // --- LOGIKA PROGRESS BAR & PLAYBACK ---
+            function formatTime(sec) {
+                if (isNaN(sec)) return "00:00";
+                const m = Math.floor(sec / 60); const s = Math.floor(sec % 60);
+                return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+            }
+
+            audio.addEventListener('loadedmetadata', () => durationTimeEl.textContent = formatTime(audio.duration));
+            audio.addEventListener('timeupdate', () => {
+                progressBar.style.width = `${(audio.currentTime / audio.duration) * 100}%`;
+                currentTimeEl.textContent = formatTime(audio.currentTime);
+            });
+            progressContainer.addEventListener('click', (e) => {
+                const rect = progressContainer.getBoundingClientRect();
+                audio.currentTime = ((e.clientX - rect.left) / progressContainer.offsetWidth) * audio.duration;
+            });
+
+            speedSlider.addEventListener('input', (e) => {
+                audio.playbackRate = e.target.value; speedDisplay.innerText = parseFloat(e.target.value).toFixed(1) + 'x';
+            });
+
+            loopSelect.addEventListener('change', (e) => {
+                targetLoopCount = e.target.value;
+                if (targetLoopCount !== 'infinite' && currentLoopCount >= parseInt(targetLoopCount)) stopAudio();
+            });
+
+            btnPlayPause.addEventListener('click', () => {
+                btnPlayPause.classList.add('playing-click');
+                setTimeout(() => btnPlayPause.classList.remove('playing-click'), 200);
+
+                if (isPlaying) pauseAudio();
+                else {
+                    if (targetLoopCount !== 'infinite' && currentLoopCount >= parseInt(targetLoopCount)) resetCount();
+                    playAudio();
+                }
+            });
+
+            // Tangani Error jika file tidak ada
+            audio.addEventListener('error', () => {
+                if(isPlaying) pauseAudio();
+                const failedFile = localFileNames[`${currentVoice}-${currentTakbir}`];
+                currentFileName.innerHTML = `<span style="color:red;">File '${failedFile}' tidak ditemukan!</span>`;
+            });
+
+            btnReset.addEventListener('click', () => { resetCount(); audio.currentTime = 0; });
+
+            audio.addEventListener('ended', () => {
+                currentLoopCount++; currentCountDisplay.innerText = currentLoopCount;
+                if (targetLoopCount === 'infinite') { audio.currentTime = 0; audio.play(); }
+                else {
+                    if (currentLoopCount < parseInt(targetLoopCount)) { audio.currentTime = 0; audio.play(); }
+                    else stopAudio();
+                }
+            });
+
+            function playAudio() {
+                audio.playbackRate = parseFloat(speedSlider.value);
+                audio.play().then(() => {
+                    isPlaying = true; updateUIState();
+                    currentFileName.innerText = localFileNames[`${currentVoice}-${currentTakbir}`];
+                }).catch(err => {
+                    console.error("Gagal play:", err);
+                    alert("Gagal memutar. Pastikan kamu sudah upload file MP3 yang bernama persis seperti di layar ke folder GitHub-mu.");
+                });
+            }
+            function pauseAudio() { audio.pause(); isPlaying = false; updateUIState(); }
+            function stopAudio() { audio.pause(); audio.currentTime = 0; isPlaying = false; updateUIState(); }
+            function resetCount() { currentLoopCount = 0; currentCountDisplay.innerText = currentLoopCount; }
+            function updateUIState() {
+                if (isPlaying) {
+                    playIcon.classList.add('hidden'); pauseIcon.classList.remove('hidden');
+                    playerControls.classList.add('is-playing');
+                } else {
+                    playIcon.classList.remove('hidden'); pauseIcon.classList.add('hidden');
+                    playerControls.classList.remove('is-playing');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
